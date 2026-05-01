@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Painel IA Aviator Brasil</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(180deg,#0ea5e9,#ffffff);
+}
+.header{
+  background:#0284c7;
+  color:#fff;
+  text-align:center;
+  padding:14px;
+  font-weight:bold;
+}
+.container{
+  max-width:420px;
+  margin:auto;
+  padding:14px;
+}
+.card{
+  background:#fff;
+  border-radius:18px;
+  padding:14px;
+  margin-bottom:12px;
+  box-shadow:0 8px 18px rgba(0,0,0,0.15);
+}
+.signal{
+  font-size:50px;
+  text-align:center;
+  color:#0284c7;
+  font-weight:bold;
+}
+.countdown{
+  text-align:center;
+  color:#64748b;
+}
+.servers{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.server{
+  background:#e0f2fe;
+  padding:10px;
+  border-radius:10px;
+  text-align:center;
+  font-size:12px;
+}
+.online{color:#16a34a}
+.sync{color:#f59e0b}
+input{
+  width:100%;
+  padding:10px;
+  margin-top:8px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+button{
+  width:100%;
+  padding:12px;
+  background:#0284c7;
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  margin-top:8px;
+}
+.history ul{list-style:none;padding:0}
+.history li{
+  background:#f1f5f9;
+  padding:8px;
+  margin-bottom:5px;
+  border-radius:8px;
+  font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🚀 PAINEL IA AVIATOR BRASIL</div>
+
+<div class="container">
+
+  <!-- SINAL -->
+  <div class="card">
+    <div class="signal" id="signal">--</div>
+    <div class="countdown" id="countdown"></div>
+
+    <input id="valor" type="number" placeholder="Valor em R$">
+    <button onclick="calcular()">Calcular retorno</button>
+    <div id="resultado" style="text-align:center;margin-top:8px;"></div>
+  </div>
+
+  <!-- SERVIDORES -->
+  <div class="card">
+    <strong>🌐 Multi-Servidores</strong>
+    <div class="servers" id="servers"></div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="card history">
+    <strong>📊 Histórico</strong>
+    <ul id="history"></ul>
+  </div>
+
+</div>
+
+<script>
+let dados=[];
+let intervalo=120000;
+let proximo=Date.now()+intervalo;
+
+/* servidores (VISUAL APENAS) */
+const servers=["Brasil","Europa","Ásia","América","Global"];
+
+function updateServers(){
+  let box=document.getElementById("servers");
+  box.innerHTML="";
+  servers.forEach(s=>{
+    let ping=Math.floor(Math.random()*90+20);
+    let status=Math.random()>0.2?"online":"sync";
+    let div=document.createElement("div");
+    div.className="server "+status;
+    div.innerHTML=(status=="online"?"🟢 ":"🟡 ")+s+"<br>"+ping+"ms";
+    box.appendChild(div);
+  });
+}
+
+/* gera sinal baseado em histórico local */
+function gerarSinal(){
+  let valor=(Math.random()*4+1).toFixed(2);
+  let hora=new Date().toLocaleTimeString();
+
+  document.getElementById("signal").innerText=valor+"x";
+
+  dados.push(parseFloat(valor));
+  if(dados.length>20) dados.shift();
+
+  let media=dados.reduce((a,b)=>a+b,0)/dados.length;
+
+  let li=document.createElement("li");
+  li.innerText=hora+" → "+valor+"x";
+  document.getElementById("history").prepend(li);
+
+  proximo=Date.now()+intervalo;
+}
+
+/* cálculo simples em R$ */
+function calcular(){
+  let v=parseFloat(document.getElementById("valor").value);
+  let s=parseFloat(document.getElementById("signal").innerText);
+  if(!v||!s) return;
+
+  document.getElementById("resultado").innerText=
+    "Possível retorno: R$ "+(v*s).toFixed(2);
+}
+
+/* tempo */
+function timer(){
+  let r=proximo-Date.now();
+  if(r<=0) gerarSinal();
+
+  let m=Math.floor(r/60000);
+  let s=Math.floor((r%60000)/1000);
+
+  document.getElementById("countdown").innerText=
+    "Próximo sinal: "+m+":"+String(s).padStart(2,"0");
+}
+
+setInterval(timer,1000);
+setInterval(updateServers,5000);
+setInterval(gerarSinal,120000);
+
+gerarSinal();
+updateServers();
+</script>
+
+</body>
+</html>
